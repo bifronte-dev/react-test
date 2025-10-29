@@ -1,0 +1,41 @@
+import React, { useMemo } from "react";
+
+import { createContext, useContext } from "react";
+
+// This is a simpler example, but you can imagine a more complex object here
+type ComplexObject = {
+  kind: string;
+};
+
+// The context is created with `| null` in the type, to accurately reflect the default value.
+const Context = createContext<ComplexObject | null>(null);
+
+// The `| null` will be removed via the check in the Hook.
+const useGetComplexObject = () => {
+  const object = useContext(Context);
+  if (!object) {
+    throw new Error("useGetComplexObject must be used within a Provider");
+  }
+  return object;
+};
+
+export const ContextAppDos = () => {
+  const object = useMemo(() => ({ kind: "complex" }), []);
+
+  return (
+    <Context value={object}>
+      <MyComponent />
+    </Context>
+  );
+};
+
+function MyComponent() {
+  const object = useGetComplexObject();
+
+  return (
+    <div>
+      <h3>ContextAppDos</h3>
+      <p>Current object: {object.kind}</p>
+    </div>
+  );
+}
